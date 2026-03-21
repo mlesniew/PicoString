@@ -173,6 +173,20 @@ inline String operator+(const String & lhs, const PicoString & rhs) {
     return result;
 }
 
+inline String operator+(const String & lhs, const char * rhs) {
+    String result(lhs);
+    // TODO: operator+= allocates; we cannot propagate failures without exceptions.
+    result += rhs;
+    return result;
+}
+
+inline String operator+(const String & lhs, const __FlashStringHelper * rhs) {
+    String result(lhs);
+    // TODO: operator+= allocates; we cannot propagate failures without exceptions.
+    result += rhs;
+    return result;
+}
+
 inline String operator+(const PicoString & lhs, const String & rhs) {
     String result = lhs.toString();
     // TODO: operator+= allocates; we cannot propagate failures without exceptions.
