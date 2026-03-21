@@ -14,7 +14,7 @@
             "email": "mlesniew@gmail.com"
         }
     ],
-    "license": "GPL-3.0-or-later",
+    "license": "LGPL-3.0-only",
     "repository": {
         "type": "git",
         "url": "https://github.com/mlesniew/PicoString.git"
