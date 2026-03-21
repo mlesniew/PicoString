@@ -1,0 +1,38 @@
+{
+    "name": "PicoString",
+    "version": "0.1.0",
+    "keywords": [
+        "string",
+        "pico",
+        "esp8266",
+        "esp32"
+    ],
+    "description": "Tiny string helper for ESP8266 and ESP32 that minimizes heap usage by referencing string literals and PROGMEM when possible. Optimized for low memory use rather than raw speed.",
+    "authors": [
+        {
+            "name": "Michał Leśniewski",
+            "email": "mlesniew@gmail.com"
+        }
+    ],
+    "license": "GPL-3.0-or-later",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/mlesniew/PicoString.git"
+    },
+    "frameworks": [
+        "arduino"
+    ],
+    "platforms": [
+        "espressif8266",
+        "espressif32"
+    ],
+    "headers": [
+        "src/PicoString.h"
+    ],
+    "build": {
+        "srcFilter": [
+            "+<*>",
+            "-<test*>"
+        ]
+    }
+}
