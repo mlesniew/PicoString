@@ -2,7 +2,7 @@
 
 #include <Arduino.h>
 
-class PicoString {
+class PicoString : public Printable {
 public:
     PicoString(const char * s = nullptr) : ptr(nullptr) { assign(s); }
     PicoString(const __FlashStringHelper * s)
@@ -57,6 +57,17 @@ public:
         } else {
             return String(ptr);
         }
+    }
+
+    size_t printTo(Print & printer) const override {
+        if (!ptr) return 0;
+
+        if (is_literal(ptr)) {
+            return printer.print(
+                reinterpret_cast<const __FlashStringHelper *>(ptr));
+        }
+
+        return printer.print(ptr);
     }
 
     ~PicoString() { clear(); }
