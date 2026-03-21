@@ -129,22 +129,17 @@ private:
         if (a == b) return true;
         if (!a || !b) return false;
 #if defined(ESP8266)
-        // On ESP8266, the 2nd argument to strcmp_P is the string in flash,
-        // the 1st one must be in RAM.
-        if (!is_literal(a) && !is_literal(b)) {
-            // both on heap
-            return strcmp(a, b) == 0;
-        } else if (!is_literal(a) && is_literal(b)) {
-            // a is heap, b is literal
-            return strcmp_P(a, b) == 0;
-        } else if (is_literal(a) && !is_literal(b)) {
-            // a is literal, b is heap,
-            return strcmp_P(b, a) == 0;
-        } else {  // is_literal(a) && is_literal(b)
-            // both literals, must copy one to RAM to compare
-            String a_copy =
-                String(reinterpret_cast<const __FlashStringHelper *>(a));
-            return strcmp_P(a_copy.c_str(), b) == 0;
+        // We deliberately use pgm_read_byte() for every byte so comparisons stay safe for
+        // both heap and PROGMEM strings (slower, but avoids conditional branches).
+        while (true) {
+            const uint8_t a_char = pgm_read_byte(a++);
+            const uint8_t b_char = pgm_read_byte(b++);
+            if (a_char != b_char) {
+                return false;
+            }
+            if (a_char == 0) {
+                return true;
+            }
         }
 #else
         return strcmp(a, b) == 0;
