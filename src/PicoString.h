@@ -50,6 +50,8 @@ public:
     }
 
     String toString() const {
+        // TODO: String allocations may fail silently; Arduino on ESP lacks a non-exception path
+        //       to report allocation failures, so callers will just see empty strings.
         if (!ptr) {
             return String();
         }
@@ -125,6 +127,8 @@ private:
                 ptr = const_cast<char *>(s);
             } else {
                 ptr = strdup(s);
+                // TODO: strdup() can return nullptr when heap is exhausted; there is no
+                //       exception or error channel we can use on ESP targets.
             }
         }
     }
@@ -164,42 +168,49 @@ private:
 
 inline String operator+(const String & lhs, const PicoString & rhs) {
     String result(lhs);
+    // TODO: operator+= allocates; we cannot propagate failures without exceptions.
     result += rhs.toString();
     return result;
 }
 
 inline String operator+(const PicoString & lhs, const String & rhs) {
     String result = lhs.toString();
+    // TODO: operator+= allocates; we cannot propagate failures without exceptions.
     result += rhs;
     return result;
 }
 
 inline String operator+(const PicoString & lhs, const PicoString & rhs) {
     String result = lhs.toString();
+    // TODO: operator+= allocates; we cannot propagate failures without exceptions.
     result += rhs.toString();
     return result;
 }
 
 inline String operator+(const PicoString & lhs, const __FlashStringHelper * rhs) {
     String result = lhs.toString();
+    // TODO: operator+= allocates; we cannot propagate failures without exceptions.
     result += rhs;
     return result;
 }
 
 inline String operator+(const __FlashStringHelper * lhs, const PicoString & rhs) {
     String result(lhs);
+    // TODO: operator+= allocates; we cannot propagate failures without exceptions.
     result += rhs.toString();
     return result;
 }
 
 inline String operator+(const PicoString & lhs, const char * rhs) {
     String result = lhs.toString();
+    // TODO: operator+= allocates; we cannot propagate failures without exceptions.
     result += rhs;
     return result;
 }
 
 inline String operator+(const char * lhs, const PicoString & rhs) {
     String result(lhs);
+    // TODO: operator+= allocates; we cannot propagate failures without exceptions.
     result += rhs.toString();
     return result;
 }
