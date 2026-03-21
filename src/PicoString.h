@@ -2,6 +2,8 @@
 
 #include <Arduino.h>
 
+#include <type_traits>
+
 class PicoString : public Printable {
 public:
     PicoString(const char * s = nullptr) : ptr(nullptr) { assign(s); }
@@ -50,8 +52,10 @@ public:
     }
 
     String toString() const {
-        // TODO: String allocations may fail silently; Arduino on ESP lacks a non-exception path
-        //       to report allocation failures, so callers will just see empty strings.
+        // TODO: String allocations may fail silently; Arduino on ESP lacks a
+        // non-exception path
+        //       to report allocation failures, so callers will just see empty
+        //       strings.
         if (!ptr) {
             return String();
         }
@@ -127,7 +131,8 @@ private:
                 ptr = const_cast<char *>(s);
             } else {
                 ptr = strdup(s);
-                // TODO: strdup() can return nullptr when heap is exhausted; there is no
+                // TODO: strdup() can return nullptr when heap is exhausted;
+                // there is no
                 //       exception or error channel we can use on ESP targets.
             }
         }
@@ -137,8 +142,9 @@ private:
         if (a == b) return true;
         if (!a || !b) return false;
 #if defined(ESP8266)
-        // We deliberately use pgm_read_byte() for every byte so comparisons stay safe for
-        // both heap and PROGMEM strings (slower, but avoids conditional branches).
+        // We deliberately use pgm_read_byte() for every byte so comparisons
+        // stay safe for both heap and PROGMEM strings (slower, but avoids
+        // conditional branches).
         while (true) {
             const uint8_t a_char = pgm_read_byte(a++);
             const uint8_t b_char = pgm_read_byte(b++);
@@ -166,65 +172,66 @@ private:
     char * ptr;
 };
 
-inline String operator+(const String & lhs, const PicoString & rhs) {
-    String result(lhs);
-    // TODO: operator+= allocates; we cannot propagate failures without exceptions.
-    result += rhs.toString();
-    return result;
-}
+template <typename T>
+using EnableIfPico = typename std::enable_if<
+    std::is_same<PicoString, typename std::decay<T>::type>::value, int>::type;
 
-inline String operator+(const String & lhs, const char * rhs) {
-    String result(lhs);
-    // TODO: operator+= allocates; we cannot propagate failures without exceptions.
+template <typename L, typename R>
+using EnableIfPicoPair = typename std::enable_if<
+    std::is_same<PicoString, typename std::decay<L>::type>::value &&
+        std::is_same<PicoString, typename std::decay<R>::type>::value,
+    int>::type;
+
+template <typename T, EnableIfPico<T> = 0>
+inline String operator+(T && lhs, const String & rhs) {
+    String result = static_cast<const PicoString &>(lhs).toString();
+    // TODO: operator+= allocates; we cannot propagate failures without
+    // exceptions.
     result += rhs;
     return result;
 }
 
-inline String operator+(const String & lhs, const __FlashStringHelper * rhs) {
+template <typename L, typename R, EnableIfPicoPair<L, R> = 0>
+inline String operator+(L && lhs, R && rhs) {
+    String result = static_cast<const PicoString &>(lhs).toString();
+    // TODO: operator+= allocates; we cannot propagate failures without
+    // exceptions.
+    result += static_cast<const PicoString &>(rhs).toString();
+    return result;
+}
+
+template <typename T, EnableIfPico<T> = 0>
+inline String operator+(T && lhs, const __FlashStringHelper * rhs) {
+    String result = static_cast<const PicoString &>(lhs).toString();
+    // TODO: operator+= allocates; we cannot propagate failures without
+    // exceptions.
+    result += rhs;
+    return result;
+}
+
+template <typename T, EnableIfPico<T> = 0>
+inline String operator+(const __FlashStringHelper * lhs, T && rhs) {
     String result(lhs);
-    // TODO: operator+= allocates; we cannot propagate failures without exceptions.
+    // TODO: operator+= allocates; we cannot propagate failures without
+    // exceptions.
+    result += static_cast<const PicoString &>(rhs).toString();
+    return result;
+}
+
+template <typename T, EnableIfPico<T> = 0>
+inline String operator+(T && lhs, const char * rhs) {
+    String result = static_cast<const PicoString &>(lhs).toString();
+    // TODO: operator+= allocates; we cannot propagate failures without
+    // exceptions.
     result += rhs;
     return result;
 }
 
-inline String operator+(const PicoString & lhs, const String & rhs) {
-    String result = lhs.toString();
-    // TODO: operator+= allocates; we cannot propagate failures without exceptions.
-    result += rhs;
-    return result;
-}
-
-inline String operator+(const PicoString & lhs, const PicoString & rhs) {
-    String result = lhs.toString();
-    // TODO: operator+= allocates; we cannot propagate failures without exceptions.
-    result += rhs.toString();
-    return result;
-}
-
-inline String operator+(const PicoString & lhs, const __FlashStringHelper * rhs) {
-    String result = lhs.toString();
-    // TODO: operator+= allocates; we cannot propagate failures without exceptions.
-    result += rhs;
-    return result;
-}
-
-inline String operator+(const __FlashStringHelper * lhs, const PicoString & rhs) {
+template <typename T, EnableIfPico<T> = 0>
+inline String operator+(const char * lhs, T && rhs) {
     String result(lhs);
-    // TODO: operator+= allocates; we cannot propagate failures without exceptions.
-    result += rhs.toString();
-    return result;
-}
-
-inline String operator+(const PicoString & lhs, const char * rhs) {
-    String result = lhs.toString();
-    // TODO: operator+= allocates; we cannot propagate failures without exceptions.
-    result += rhs;
-    return result;
-}
-
-inline String operator+(const char * lhs, const PicoString & rhs) {
-    String result(lhs);
-    // TODO: operator+= allocates; we cannot propagate failures without exceptions.
-    result += rhs.toString();
+    // TODO: operator+= allocates; we cannot propagate failures without
+    // exceptions.
+    result += static_cast<const PicoString &>(rhs).toString();
     return result;
 }

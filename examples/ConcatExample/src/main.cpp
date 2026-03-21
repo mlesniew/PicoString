@@ -55,6 +55,11 @@ void setup() {
     printPico(F("Pico <= (__FlashStringHelper + Pico)"), pico_from_flash);
     printPico(F("Pico <= (Pico + Pico)"), pico_from_pico);
 
+    // Regular concatenation works as usual
+    String concat1 = String("Foo") + String("Bar");
+    String concat2 = String("Foo") + F("Bar");
+    String concat3 = String("Foo") + "Bar";
+
     Serial.println();
     Serial.println(F("Done."));
 }
