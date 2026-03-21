@@ -2,11 +2,6 @@
 
 #include <Arduino.h>
 
-extern "C" {
-extern const char _rodata_start;
-extern const char _rodata_end;
-}
-
 class PicoString {
 public:
     PicoString(const char * s = nullptr) : ptr(nullptr) { assign(s); }
@@ -151,9 +146,7 @@ private:
                (const char *)0x40200000;  // && ptr < (const char *)0x40300000;
     }
 #elif defined(ESP32)
-    static bool is_literal(const char * ptr) {
-        return ptr >= &_rodata_start && ptr < &_rodata_end;
-    }
+    static bool is_literal(const char * ptr) { return esp_ptr_in_drom(ptr); }
 #endif
 
     char * ptr;
