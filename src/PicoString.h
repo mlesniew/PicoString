@@ -49,15 +49,19 @@ public:
         return *this;
     }
 
-    operator String() const {
-        if (!ptr) return String();
+    String toString() const {
+        if (!ptr) {
+            return String();
+        }
 
         if (is_literal(ptr)) {
-            return String(reinterpret_cast<__FlashStringHelper *>(ptr));
-        } else {
-            return String(ptr);
+            return String(reinterpret_cast<const __FlashStringHelper *>(ptr));
         }
+
+        return String(ptr);
     }
+
+    operator String() const { return toString(); }
 
     size_t printTo(Print & printer) const override {
         if (!ptr) return 0;
@@ -158,24 +162,44 @@ private:
     char * ptr;
 };
 
-#ifdef ESP8266
-inline String operator+(const String & a, const PicoString & b) {
-    return a + String(b);
+inline String operator+(const String & lhs, const PicoString & rhs) {
+    String result(lhs);
+    result += rhs.toString();
+    return result;
 }
 
-inline String operator+(const PicoString & a, const String & b) {
-    return String(a) + b;
+inline String operator+(const PicoString & lhs, const String & rhs) {
+    String result = lhs.toString();
+    result += rhs;
+    return result;
 }
 
-inline String operator+(const PicoString & a, const PicoString & b) {
-    return String(a) + String(b);
+inline String operator+(const PicoString & lhs, const PicoString & rhs) {
+    String result = lhs.toString();
+    result += rhs.toString();
+    return result;
 }
 
-inline String operator+(const PicoString & a, const __FlashStringHelper * b) {
-    return String(a) + String(b);
+inline String operator+(const PicoString & lhs, const __FlashStringHelper * rhs) {
+    String result = lhs.toString();
+    result += rhs;
+    return result;
 }
-#endif
 
-inline String operator+(const __FlashStringHelper * a, const PicoString & b) {
-    return String(a) + String(b);
+inline String operator+(const __FlashStringHelper * lhs, const PicoString & rhs) {
+    String result(lhs);
+    result += rhs.toString();
+    return result;
+}
+
+inline String operator+(const PicoString & lhs, const char * rhs) {
+    String result = lhs.toString();
+    result += rhs;
+    return result;
+}
+
+inline String operator+(const char * lhs, const PicoString & rhs) {
+    String result(lhs);
+    result += rhs.toString();
+    return result;
 }
