@@ -56,7 +56,7 @@ public:
             return String();
         }
 
-        if (is_literal(ptr)) {
+        if (isLiteral(ptr)) {
             return String(reinterpret_cast<const __FlashStringHelper *>(ptr));
         }
 
@@ -68,7 +68,7 @@ public:
     size_t printTo(Print & printer) const override {
         if (!ptr) return 0;
 
-        if (is_literal(ptr)) {
+        if (isLiteral(ptr)) {
             return printer.print(
                 reinterpret_cast<const __FlashStringHelper *>(ptr));
         }
@@ -78,7 +78,7 @@ public:
 
     ~PicoString() { clear(); }
 
-    bool isHeap() const { return ptr && !is_literal(ptr); }
+    bool isHeap() const { return ptr && !isLiteral(ptr); }
 
     size_t length() const {
         if (!ptr) return 0;
@@ -93,17 +93,17 @@ public:
     bool isEmpty() const { return length() == 0; }
 
     bool operator==(const PicoString & other) const {
-        return is_equal(ptr, other.ptr);
+        return isEqual(ptr, other.ptr);
     }
 
-    bool operator==(const char * other) const { return is_equal(ptr, other); }
+    bool operator==(const char * other) const { return isEqual(ptr, other); }
 
     bool operator==(const __FlashStringHelper * other) const {
-        return is_equal(ptr, reinterpret_cast<const char *>(other));
+        return isEqual(ptr, reinterpret_cast<const char *>(other));
     }
 
     bool operator==(const String & other) const {
-        return is_equal(ptr, other.c_str());
+        return isEqual(ptr, other.c_str());
     }
 
     template <typename T>
@@ -113,7 +113,7 @@ public:
 
 private:
     void clear() {
-        if (ptr && !is_literal(ptr)) {
+        if (ptr && !isLiteral(ptr)) {
             free(ptr);
         }
         ptr = nullptr;
@@ -123,7 +123,7 @@ private:
         clear();
 
         if (s) {
-            if (is_literal(s)) {
+            if (isLiteral(s)) {
                 ptr = const_cast<char *>(s);
             } else {
                 ptr = strdup(s);
@@ -133,7 +133,7 @@ private:
         }
     }
 
-    static bool is_equal(const char * a, const char * b) {
+    static bool isEqual(const char * a, const char * b) {
         if (a == b) return true;
         if (!a || !b) return false;
 #if defined(ESP8266)
@@ -155,12 +155,12 @@ private:
     }
 
 #if defined(ESP8266)
-    static bool is_literal(const char * ptr) {
+    static bool isLiteral(const char * ptr) {
         return ptr >=
                (const char *)0x40200000;  // && ptr < (const char *)0x40300000;
     }
 #elif defined(ESP32)
-    static bool is_literal(const char * ptr) { return esp_ptr_in_drom(ptr); }
+    static bool isLiteral(const char * ptr) { return esp_ptr_in_drom(ptr); }
 #endif
 
     char * ptr;
