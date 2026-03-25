@@ -6,6 +6,7 @@
 
 class PicoString : public Printable {
 public:
+    PicoString(const nullptr_t) : ptr(nullptr) {}
     PicoString(const char * s = nullptr) : ptr(nullptr) { assign(s); }
     PicoString(const __FlashStringHelper * s)
         : PicoString(reinterpret_cast<const char *>(s)) {}
