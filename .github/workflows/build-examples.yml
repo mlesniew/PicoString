@@ -10,12 +10,15 @@ jobs:
     outputs:
       examples: ${{ steps.find-examples.outputs.examples }}
     steps:
-      - uses: actions/checkout@v3
-      
+      - uses: actions/checkout@v6
+      - name: Install jq
+        run: sudo apt-get update && sudo apt-get install -y jq
+      - name: Install just
+        uses: taiki-e/install-action@just
       - name: Discover examples
         id: find-examples
         run: |
-          examples=$(find examples -maxdepth 1 -mindepth 1 -type d -exec basename {} \; | jq -R . | jq -s . | jq -c .)
+          examples=$(just list-examples-json)
           echo "examples=$examples" >> $GITHUB_OUTPUT
 
   build:
@@ -24,20 +27,15 @@ jobs:
     strategy:
       matrix:
         example: ${{ fromJson(needs.discover-examples.outputs.examples) }}
-        environment:
-          - nodemcuv2
-          - esp32dev
     steps:
-      - uses: actions/checkout@v3
-      
+      - uses: actions/checkout@v6
+      - name: Install just
+        uses: taiki-e/install-action@just
       - name: Set up Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v6
         with:
-          python-version: '3.9'
-      
+          python-version: '3.14'
       - name: Install PlatformIO Core
-        run: pip install -U platformio
-      
-      - name: Build ${{ matrix.example }} for ${{ matrix.environment }}
-        run: platformio run -d examples/${{ matrix.example }} -e ${{ matrix.environment }}
-        
+        run: pip install -U platformio intelhex
+      - name: Build ${{ matrix.example }}
+        run: just build-example ${{ matrix.example }}
